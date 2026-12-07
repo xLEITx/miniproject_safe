@@ -66,6 +66,10 @@ void encoder_setup_pcnt(){
     ESP_ERROR_CHECK(pcnt_unit_clear_count(pcnt_unit));
     ESP_ERROR_CHECK(pcnt_unit_start(pcnt_unit));
 
-    
+}
 
+uint8_t get_encoder_clicks(void){
+    int pulse_count = 0;
+    pcnt_unit_get_count(pcnt_unit, &pulse_count);
+    return (uint8_t)(pulse_count/4);
 }
