@@ -3,7 +3,7 @@
 #include "esp_timer.h"
 
 #define SERVO_PIN 8
-#define LEDC_CHANNEL LEDC_CHANNEL_0
+#define LEDC_CHANNEL LEDC_CHANNEL_1
 #define LEDC_TIMER LEDC_TIMER_1
 #define FREQ 50
 #define RESOLUTION LEDC_TIMER_12_BIT
@@ -32,4 +32,14 @@ void servo_setup(void){
         .flags = {.output_invert = 0}
     };
     ESP_ERROR_CHECK(ledc_channel_config(&channel_cfg));
+}
+
+void servo_open(void){
+    ledc_set_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL, OPEN_DUTY);
+    ledc_update_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL);
+}
+
+void servo_close(void){
+    ledc_set_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL, CLOSED_DUTY);
+    ledc_update_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL);
 }
