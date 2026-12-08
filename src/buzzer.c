@@ -5,12 +5,13 @@
 #define BUZZER_PIN 21
 #define LEDC_TIMER LEDC_TIMER_0
 #define LEDC_CHANNEL LEDC_CHANNEL_0
+#define LEDC_MODE LEDC_LOW_SPEED_MODE
 #define LEDC_DUTY_RES   LEDC_TIMER_10_BIT //(0 - 1023)
 #define LEDC_DUTY_50    (512)   
 
 void buzzer_setup(){
     ledc_timer_config_t timer_cfg = {
-        .speed_mode = LEDC_LOW_SPEED_MODE,
+        .speed_mode = LEDC_MODE,
         .duty_resolution = LEDC_DUTY_RES,
         .timer_num = LEDC_TIMER,
         .freq_hz = 1000,
@@ -19,7 +20,7 @@ void buzzer_setup(){
     ESP_ERROR_CHECK(ledc_timer_config(&timer_cfg));
 
     ledc_channel_config_t ledc_channel_cfg = {
-        .speed_mode     = LEDC_LOW_SPEED_MODE,
+        .speed_mode     = LEDC_MODE,
         .channel        = LEDC_CHANNEL,
         .timer_sel      = LEDC_TIMER,
         .intr_type      = LEDC_INTR_DISABLE,
@@ -29,4 +30,18 @@ void buzzer_setup(){
     };
     ESP_ERROR_CHECK(ledc_channel_config(&ledc_channel_cfg));
 
+
+}
+
+void buzzer_play_tone(uint32_t freq_hz, uint32_t duty) {
+    if (freq_hz == 0 || duty == 0) {
+        // Зупинка звуку
+        ESP_ERROR_CHECK(ledc_set_duty(LEDC_MODE, LEDC_CHANNEL, 0));
+        ESP_ERROR_CHECK(ledc_update_duty(LEDC_MODE, LEDC_CHANNEL));
+    } else {
+        
+        ESP_ERROR_CHECK(ledc_set_freq(LEDC_MODE, LEDC_TIMER, freq_hz));
+        ESP_ERROR_CHECK(ledc_set_duty(LEDC_MODE, LEDC_CHANNEL, duty));
+        ESP_ERROR_CHECK(ledc_update_duty(LEDC_MODE, LEDC_CHANNEL));
+    }
 }
