@@ -75,3 +75,7 @@ uint8_t get_encoder_clicks(void){
     pcnt_unit_get_count(pcnt_unit, &pulse_count);
     return (uint8_t)(pulse_count/4);
 }
+
+void encoder_reset_counter(){
+    pcnt_unit_clear_count(pcnt_unit);
+};
