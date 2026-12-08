@@ -1,4 +1,6 @@
+#include "encoder.h"
 #include "driver/pulse_cnt.h"
+
 
 #define ENCODER_A_PIN 7
 #define ENCODER_B_PIN 5
