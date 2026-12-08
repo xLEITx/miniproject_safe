@@ -1,5 +1,8 @@
+#include <stdio.h>
 #include "encoder.h"
 #include "driver/pulse_cnt.h"
+#include "driver/gpio.h"
+#include "esp_attr.h"
 
 
 #define ENCODER_A_PIN 7
@@ -9,6 +12,23 @@
 pcnt_unit_handle_t pcnt_unit = NULL;
 pcnt_channel_handle_t pcnt_channel_0 = NULL;
 pcnt_channel_handle_t pcnt_channel_1 = NULL;
+
+void IRAM_ATTR button_isr(void *args){
+
+};
+
+void encoder_button_setup(){
+    gpio_config_t button_cfg ={
+        .mode = GPIO_MODE_INPUT,
+        .pull_down_en = GPIO_PULLDOWN_DISABLE,
+        .pull_up_en = GPIO_PULLUP_ENABLE,
+        .intr_type = GPIO_INTR_NEGEDGE,
+        .pin_bit_mask = (1ULL << ENCODER_BUTTON_PIN)
+    };
+    gpio_config(&button_cfg);
+    gpio_install_isr_service(0);
+    gpio_isr_handler_add(ENCODER_BUTTON_PIN, button_isr, NULL);
+};
 
 void encoder_setup_pcnt(){
     pcnt_unit_config_t unit_cfg = {
