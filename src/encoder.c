@@ -13,11 +13,7 @@ pcnt_unit_handle_t pcnt_unit = NULL;
 pcnt_channel_handle_t pcnt_channel_0 = NULL;
 pcnt_channel_handle_t pcnt_channel_1 = NULL;
 
-void IRAM_ATTR button_isr(void *args){
-
-};
-
-void encoder_button_setup(){
+void encoder_button_setup(gpio_isr_t button_isr){
     gpio_config_t button_cfg ={
         .mode = GPIO_MODE_INPUT,
         .pull_down_en = GPIO_PULLDOWN_DISABLE,
