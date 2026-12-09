@@ -1,6 +1,8 @@
 #include <stdio.h>
 #include "driver/ledc.h"
 #include "esp_err.h"
+#include "pitches.h"
+#include "freertos/FreeRTOS.h"
 
 #define BUZZER_PIN 21
 #define LEDC_TIMER LEDC_TIMER_0
@@ -44,4 +46,14 @@ void buzzer_play_tone(uint32_t freq_hz, uint32_t duty) {
         ESP_ERROR_CHECK(ledc_set_duty(LEDC_MODE, LEDC_CHANNEL, duty));
         ESP_ERROR_CHECK(ledc_update_duty(LEDC_MODE, LEDC_CHANNEL));
     }
+}
+
+void buzzer_error(void){
+    buzzer_play_tone(NOTE_G4, 512);
+    vTaskDelay(pdMS_TO_TICKS(500));
+    buzzer_play_tone(REST, 512);
+    buzzer_play_tone(NOTE_DS4, 512);
+    vTaskDelay(pdMS_TO_TICKS(1000));
+    buzzer_play_tone(REST, 512);
+
 }

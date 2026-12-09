@@ -54,7 +54,7 @@ void unlock(void){
 }
 
 void lock(void){
-    
+
 }
 
 void block(void){
@@ -109,9 +109,8 @@ void app_main() {
                     }
                     
                     encoder_reset_counter();
-                    buzzer_play_tone(NOTE_DS5, 512);
-                    vTaskDelay(pdMS_TO_TICKS(20));
-                    buzzer_play_tone(0, 512);
+                    buzzer_error();
+
                 }
                     
             }
