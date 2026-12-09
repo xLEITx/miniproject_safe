@@ -22,7 +22,6 @@ void encoder_button_setup(gpio_isr_t button_isr){
         .pin_bit_mask = (1ULL << ENCODER_BUTTON_PIN)
     };
     gpio_config(&button_cfg);
-    gpio_install_isr_service(0);
     gpio_isr_handler_add(ENCODER_BUTTON_PIN, button_isr, NULL);
 };
 

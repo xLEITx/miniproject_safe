@@ -9,22 +9,45 @@
 #include "esp_timer.h"
 #include "driver/ledc.h"
 
+#define BUTTON_PIN 18
+
 const char *ENC_TAG = "Encoder";
 const char *CODE_TAG = "Code";
+
 uint8_t code[4] = {0};
 uint8_t unlock_code[4] = {4,5,2,9};
+
 const uint8_t tries = 3;
 uint8_t current_try = 1;
+
 volatile uint8_t current_position = 0;
 volatile bool is_position_changed = false;
+
 uint8_t correct_numbers_count = 0;
 
-
 volatile uint64_t last_interrupt = 0;
+
+void button_setup(void){
+    gpio_config_t button_cfg ={
+        .pin_bit_mask = (1ULL<<BUTTON_PIN),
+        .mode = GPIO_MODE_INPUT,
+        .pull_down_en = GPIO_PULLDOWN_DISABLE,
+        .pull_up_en = GPIO_PULLUP_ENABLE,
+        .intr_type = GPIO_INTR_NEGEDGE
+    };
+    gpio_config(&button_cfg);
+    gpio_install_isr_service(0);
+    gpio_isr_handler_add(BUTTON_PIN, button_isr, NULL);
+
+}
 
 void show_current_state(void){
     ESP_LOGI(CODE_TAG, " %d %d %d %d", code[0], code[1], code[2], code[3]);
     vTaskDelay(pdMS_TO_TICKS(200));
+}
+
+void IRAM_ATTR button_isr(void *args){
+    
 }
 
 void IRAM_ATTR encoder_button_isr(void *arg){
@@ -73,6 +96,7 @@ void block(void){
 
 
 void app_main() {
+    button_setup();
     encoder_setup_pcnt();
     buzzer_setup();
     servo_setup();
@@ -124,13 +148,5 @@ void app_main() {
                     
             }
         }
-
-
-        
-    
-        
-        
-
     }
-
 }
