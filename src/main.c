@@ -79,9 +79,9 @@ void code_input(void){
 }
 
 void unlock(void){
-    ESP_LOGW(CODE_TAG, "UNLOCKED", NULL);
+    ESP_LOGW(CODE_TAG, "UNLOCKED");
     current_position = 0;
-    current_try = 0;
+    current_try = 1;
     is_locked = false;
     encoder_reset_counter();
     servo_open();
@@ -91,7 +91,7 @@ void unlock(void){
 void lock(void){
     servo_close();
     current_position = 0;
-    current_try = 0;
+    current_try = 1;
     is_locked = true;
     for (size_t i = 0; i < 4; i++)
     {
@@ -139,51 +139,60 @@ void app_main() {
     while(1){
 
         if (is_button_pressed)
-        {
+        {   
+            is_button_pressed = false;
             if (is_locked)
             {
                 next_try();
-                is_button_pressed = false;
             }else{
                 lock();
             }
+
+           
             
         }
         
 
         if (is_position_changed)
-        {
-            encoder_reset_counter();
+        {   
             is_position_changed = false;
+            encoder_reset_counter();  
         }
         
-
-        if (current_try == (tries+1))
+        if (is_locked)
         {
-            block();
-        }else{
-            code_input();
-            show_current_state();
-
-            if (current_position == 4)
+            if (current_try == (tries+1))
             {
-                for (size_t i = 0; i < 4; i++)
-                {
-                    if (code[i] == unlock_code[i])
-                    {
-                        correct_numbers_count++;
-                    }
-                    
-                }
+                block();
+            }else{
+                code_input();
+                show_current_state();
 
-                if (correct_numbers_count == 4)
+                if (current_position == 4)
                 {
-                    unlock();
-                }else{
-                    next_try();
+                    correct_numbers_count = 0;
+                    for (size_t i = 0; i < 4; i++)
+                    {
+                        if (code[i] == unlock_code[i])
+                        {
+                            correct_numbers_count++;
+                        }
+                        
+                    }
+
+                    if (correct_numbers_count == 4)
+                    {
+                        unlock();
+                    }else{
+                        next_try();
+                    }
+                        
                 }
-                    
             }
         }
+
+        vTaskDelay(pdMS_TO_TICKS(20));
+        
+
     }
 }
