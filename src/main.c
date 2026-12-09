@@ -60,7 +60,14 @@ void lock(void){
 }
 
 void block(void){
-
+    static bool announced = false;
+    if (!announced) {
+        ESP_LOGE(CODE_TAG, "LOCKED! Too many wrong attempts. Reboot required.");
+        servo_close();
+        announced = true;
+    }
+    buzzer_alarm();
+    vTaskDelay(pdMS_TO_TICKS(500));
 }
 
 

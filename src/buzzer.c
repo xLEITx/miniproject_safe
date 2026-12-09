@@ -68,3 +68,10 @@ void buzzer_success(void){
     buzzer_play_tone(REST, 512);
 
 }
+
+void buzzer_alarm(void){
+    buzzer_play_tone(NOTE_A5, 512);
+    vTaskDelay(pdMS_TO_TICKS(180));
+    buzzer_play_tone(NOTE_E5, 512);
+    vTaskDelay(pdMS_TO_TICKS(180));
+}
