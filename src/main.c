@@ -16,6 +16,9 @@ uint8_t unlock_code[4] = {4,5,2,9};
 const uint8_t tries = 3;
 uint8_t current_try = 1;
 volatile uint8_t current_position = 0;
+volatile bool is_position_changed = false;
+uint8_t correct_numbers_count = 0;
+
 
 volatile uint64_t last_interrupt = 0;
 
@@ -26,20 +29,32 @@ void show_current_state(void){
 
 void IRAM_ATTR encoder_button_isr(void *arg){
     uint64_t now = esp_timer_get_time();
-    if (now - last_interrupt > 20000ULL)
+    if (now - last_interrupt > 200000ULL)
     {
         current_position++;
         last_interrupt = now;
+        is_position_changed = true;
     }
     
 }
 
 void code_input(void){
-    code[current_position] = get_encoder_clicks();
+    if (current_position < 4)
+    {
+       code[current_position] = get_encoder_clicks();
+    }
+    
 }
 
 void unlock(void){
+    ESP_LOGW(CODE_TAG, "UNLOCKED", NULL);
+    current_position = 0;
+    current_try = 0;
+    encoder_reset_counter();
+}
 
+void lock(void){
+    
 }
 
 void block(void){
@@ -55,15 +70,57 @@ void app_main() {
     encoder_button_setup(encoder_button_isr);
 
     while(1){
-       // ESP_LOGI(ENC_TAG, "Encoder position: %d", get_encoder_clicks());
-        code_input();
-        show_current_state();
 
-        if (current_position == 4)
+        if (is_position_changed)
         {
-
-            
+            encoder_reset_counter();
+            is_position_changed = false;
         }
+        
+
+        if (current_try == (tries+1))
+        {
+            block();
+        }else{
+            code_input();
+            show_current_state();
+
+            if (current_position == 4)
+            {
+                for (size_t i = 0; i < 4; i++)
+                {
+                    if (code[i] == unlock_code[i])
+                    {
+                        correct_numbers_count++;
+                    }
+                    
+                }
+
+                if (correct_numbers_count == 4)
+                {
+                    unlock();
+                }else{
+                    correct_numbers_count = 0;
+                    current_try++;
+                    current_position = 0;
+                    for (size_t i = 0; i < 4; i++)
+                    {
+                        code[i] = 0;
+                    }
+                    
+                    encoder_reset_counter();
+                    buzzer_play_tone(NOTE_DS5, 512);
+                    vTaskDelay(pdMS_TO_TICKS(20));
+                    buzzer_play_tone(0, 512);
+                }
+                    
+            }
+        }
+
+
+        
+    
+        
         
 
     }
