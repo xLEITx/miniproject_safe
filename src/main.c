@@ -16,6 +16,7 @@ const char *CODE_TAG = "Code";
 
 uint8_t code[4] = {0};
 uint8_t unlock_code[4] = {4,5,2,9};
+bool is_locked = true;
 
 const uint8_t tries = 3;
 uint8_t current_try = 1;
@@ -25,7 +26,30 @@ volatile bool is_position_changed = false;
 
 uint8_t correct_numbers_count = 0;
 
-volatile uint64_t last_interrupt = 0;
+volatile uint64_t last_interrupt_encoder = 0;
+volatile uint64_t last_interrupt_button = 0;
+
+volatile bool is_button_pressed = false;
+
+void IRAM_ATTR button_isr(void *args){
+    uint64_t now = esp_timer_get_time();
+    if (now - last_interrupt_button > 200000ULL)
+    {
+        last_interrupt_button = now;
+        is_button_pressed = true;
+    }
+}
+
+void IRAM_ATTR encoder_button_isr(void *arg){
+    uint64_t now = esp_timer_get_time();
+    if (now - last_interrupt_encoder > 200000ULL)
+    {
+        current_position++;
+        last_interrupt_encoder = now;
+        is_position_changed = true;
+    }
+    
+}
 
 void button_setup(void){
     gpio_config_t button_cfg ={
@@ -46,21 +70,6 @@ void show_current_state(void){
     vTaskDelay(pdMS_TO_TICKS(200));
 }
 
-void IRAM_ATTR button_isr(void *args){
-    
-}
-
-void IRAM_ATTR encoder_button_isr(void *arg){
-    uint64_t now = esp_timer_get_time();
-    if (now - last_interrupt > 200000ULL)
-    {
-        current_position++;
-        last_interrupt = now;
-        is_position_changed = true;
-    }
-    
-}
-
 void code_input(void){
     if (current_position < 4)
     {
@@ -73,12 +82,24 @@ void unlock(void){
     ESP_LOGW(CODE_TAG, "UNLOCKED", NULL);
     current_position = 0;
     current_try = 0;
+    is_locked = false;
     encoder_reset_counter();
     servo_open();
     buzzer_success();
 }
 
 void lock(void){
+    servo_close();
+    current_position = 0;
+    current_try = 0;
+    is_locked = true;
+    for (size_t i = 0; i < 4; i++)
+    {
+        code[i] = 0;
+    }
+    encoder_reset_counter();
+    buzzer_success();
+    
 
 }
 
@@ -93,6 +114,19 @@ void block(void){
     vTaskDelay(pdMS_TO_TICKS(500));
 }
 
+void next_try(void){
+    correct_numbers_count = 0;
+    current_try++;
+    current_position = 0;
+    for (size_t i = 0; i < 4; i++)
+    {
+        code[i] = 0;
+    }
+                    
+    encoder_reset_counter();
+    buzzer_error();
+}
+
 
 
 void app_main() {
@@ -103,6 +137,19 @@ void app_main() {
     encoder_button_setup(encoder_button_isr);
 
     while(1){
+
+        if (is_button_pressed)
+        {
+            if (is_locked)
+            {
+                next_try();
+                is_button_pressed = false;
+            }else{
+                lock();
+            }
+            
+        }
+        
 
         if (is_position_changed)
         {
@@ -133,17 +180,7 @@ void app_main() {
                 {
                     unlock();
                 }else{
-                    correct_numbers_count = 0;
-                    current_try++;
-                    current_position = 0;
-                    for (size_t i = 0; i < 4; i++)
-                    {
-                        code[i] = 0;
-                    }
-                    
-                    encoder_reset_counter();
-                    buzzer_error();
-
+                    next_try();
                 }
                     
             }
