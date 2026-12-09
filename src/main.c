@@ -51,6 +51,8 @@ void unlock(void){
     current_position = 0;
     current_try = 0;
     encoder_reset_counter();
+    servo_open();
+    buzzer_success();
 }
 
 void lock(void){
