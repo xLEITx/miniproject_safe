@@ -86,7 +86,7 @@ miniproject_safe/
 
 ---
 
-## 🇬🇧 English
+## en English
 
 An electronic combination lock (safe) based on the **Adafruit Metro ESP32-S3** microcontroller using the **ESP-IDF** framework and **PlatformIO** environment.
 
