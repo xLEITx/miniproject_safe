@@ -34,20 +34,20 @@
 | :--- | :--- | :--- | :--- |
 | **Кнопка (`BUTTON_PIN`)** | Контакт 1 | `GPIO 18` | Внутрішній pull-up (`GPIO_PULLUP_ENABLE`), спадний фронт (`NEGEDGE`) |
 | **Кнопка (`BUTTON_PIN`)** | Контакт 2 | `GND` | Замикання на спільну землю |
-| **Енкодер (`PCNT`)** | Канали A / B (CLK / DT) | `[7 / 5]` | Апаратний підрахунок `PCNT` |
-| **Енкодер (кнопка)** | SW | `[4]` | Переривання переходу позиції (`encoder_button_isr`) |
+| **Енкодер (`PCNT`)** | Канали A / B (CLK / DT) | `GPIO 7/5` | Апаратний підрахунок `PCNT` |
+| **Енкодер (кнопка)** | SW | `GPIO 4` | Переривання переходу позиції (`encoder_button_isr`) |
 | **Енкодер (живлення)** | VCC / GND | `3.3V` / `GND` | Живлення логіки та спільна земля |
-| **Пасивний бузер** | Сигнал (+) / GND (-) | `[21]` / `GND` | Керування через `LEDC` PWM |
-| **Сервопривід** | Сигнал (PWM) | `[8]` | Керування кутом повороту |
+| **Пасивний бузер** | Сигнал (+) / GND (-) | `GPIO 21` / `GND` | Керування через `LEDC` PWM |
+| **Сервопривід** | Сигнал (PWM) | `GPIO 8` | Керування кутом повороту |
 | **Сервопривід** | VCC / GND | Зовнішнє `5V` / спільний `GND` | Окреме живлення `5V` зі спільним `GND` з платою |
 
 ```text
 Adafruit Metro ESP32-S3
 ├── GPIO 18         ---> Push Button ---> GND (internal pull-up)
-├── [7/ 5 pins] ---> Rotary Encoder A / B (PCNT)
-├── [4 pin]    ---> Rotary Encoder Switch ---> GND
-├── [21 pin]    ---> Passive Buzzer (+) ---> GND
-├── [8 pin]     ---> Servo Signal (PWM)
+├── GPIO 7/5 ---> Rotary Encoder A / B (PCNT)
+├── GPIO 4    ---> Rotary Encoder Switch ---> GND
+├── GPIO 21   ---> Passive Buzzer (+) ---> GND
+├── GPIO 8     ---> Servo Signal (PWM)
 ├── 3.3V            ---> Encoder VCC
 └── GND             ---> Common Ground (Button, Encoder, Buzzer, Servo, 5V PSU)
 ```
