@@ -1,6 +1,6 @@
 # 🔐 miniproject_safe
 
-[🇺🇦 Українська](#-українська) | [🇬🇧 English](#-english)
+[🇺🇦 Українська](#-українська) | [en English](#-english)
 
 ---
 
