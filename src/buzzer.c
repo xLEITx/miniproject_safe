@@ -57,3 +57,14 @@ void buzzer_error(void){
     buzzer_play_tone(REST, 512);
 
 }
+
+void buzzer_success(void){
+    buzzer_play_tone(NOTE_C5, 512);
+    vTaskDelay(pdMS_TO_TICKS(500));
+    buzzer_play_tone(NOTE_G5, 512);
+    vTaskDelay(pdMS_TO_TICKS(500));
+    buzzer_play_tone(NOTE_E5, 512);
+    vTaskDelay(pdMS_TO_TICKS(500));
+    buzzer_play_tone(REST, 512);
+
+}
