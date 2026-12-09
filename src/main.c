@@ -13,10 +13,12 @@
 
 const char *ENC_TAG = "Encoder";
 const char *CODE_TAG = "Code";
+const char *STATUS_TAG = "Status";
 
 uint8_t code[4] = {0};
 uint8_t unlock_code[4] = {4,5,2,9};
 bool is_locked = true;
+bool is_code_set = false;
 
 const uint8_t tries = 3;
 uint8_t current_try = 1;
@@ -134,11 +136,12 @@ void app_main() {
     encoder_setup_pcnt();
     buzzer_setup();
     servo_setup();
+    servo_close();
     encoder_button_setup(encoder_button_isr);
 
     while(1){
 
-        if (is_button_pressed)
+        if (is_button_pressed && is_code_set)
         {   
             is_button_pressed = false;
             if (is_locked)
@@ -168,7 +171,7 @@ void app_main() {
                 code_input();
                 show_current_state();
 
-                if (current_position == 4)
+                if (current_position == 4 && is_code_set)
                 {
                     correct_numbers_count = 0;
                     for (size_t i = 0; i < 4; i++)
@@ -187,7 +190,23 @@ void app_main() {
                         next_try();
                     }
                         
+                }else if (current_position == 4 && !is_code_set)
+                {
+                    for (size_t i = 0; i < 4; i++)
+                    {
+                        unlock_code[i] = code[i];
+                        code[i] = 0;
+                    }
+                    is_code_set = true;
+                    current_position = 0;
+                    is_position_changed = false;
+                    is_button_pressed = false;
+                    encoder_reset_counter();
+                    ESP_LOGI(STATUS_TAG, "Code has been set");
+                    buzzer_success();
+                    
                 }
+                
             }
         }
 
